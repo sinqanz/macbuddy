@@ -1,0 +1,24 @@
+name: Suggest a buddy
+description: Got an idea for the next MacBuddy? Tell us about it.
+title: "Buddy idea: "
+labels: ["buddy idea"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: What's its name?
+      placeholder: Clippy the Paperclip
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it look like?
+      description: A few words are enough. A sketch or a 16 × 16 pixel drawing is even better.
+    validations:
+      required: true
+  - type: input
+    id: tagline
+    attributes:
+      label: A one-line tagline
+      placeholder: Looks like you're trying to write a README.
