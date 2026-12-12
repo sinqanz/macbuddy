@@ -42,8 +42,10 @@ final class BuddySettings: ObservableObject {
         defaults = d
         isFirstLaunch = d.object(forKey: Keys.selected) == nil
         isVisible = d.object(forKey: Keys.visible) as? Bool ?? true
-        let saved = (d.array(forKey: Keys.selected) as? [String] ?? ["classic"]).filter { BuddyKind.named($0) != nil }
-        selected = saved
+        let saved = d.array(forKey: Keys.selected) as? [String] ?? ["bondi"]
+        let known = saved.filter { BuddyKind.named($0) != nil }
+        // Buddies from an older version that no longer exist make way for Bondi.
+        selected = known.isEmpty && !saved.isEmpty ? ["bondi"] : known
         mode = d.string(forKey: Keys.mode).flatMap(BuddyMode.init(rawValue:)) ?? .follow
         lineUp = d.object(forKey: Keys.lineUp) as? Bool ?? true
         speed = min(max(d.object(forKey: Keys.speed) as? Double ?? 1.0, Self.speedRange.lowerBound), Self.speedRange.upperBound)

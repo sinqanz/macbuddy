@@ -54,7 +54,7 @@ struct SettingsView: View {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("Click a buddy on your desktop to give it a pat. You can open these settings any time from the menu bar.")
+                Text("Click a buddy to give it a pat, or drag it to pick it up. You can open these settings any time from the menu bar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
