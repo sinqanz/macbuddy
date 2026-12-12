@@ -109,31 +109,34 @@ for t in themes {
         let sh = min(H - 300, settings.size.height * 0.9), sw = settings.size.width * sh / settings.size.height
         settings.draw(in: CGRect(x: W - sw - 56, y: H - 286 - sh, width: sw, height: sh))
 
-        // A conga line walking up to the pointer
+        // Book dangling from the pointer in a panic, the others walking over to help
         let unit: CGFloat = 8
-        let pointerAt = CGPoint(x: 960, y: 640)
-        sprite(ctx, pointer, at: pointerAt, unit: 6)
-        let line: [(BuddyKind, Pose)] = [(.classic, .walk(0)), (.floppy, .walk(1)), (.spinny, .walk(1)), (.pomme, .walk(1)), (.command, .walk(0))]
-        for (i, (kind, pose)) in line.enumerated() {
-            let x = pointerAt.x - 190 - CGFloat(i) * 150
-            let y = pointerAt.y - 130 - CGFloat(i) * 40 + (i % 2 == 1 && !kind.rolls ? unit : 0)
-            ctx.setFillColor(t.ground.cgColor)
-            ctx.fillEllipse(in: CGRect(x: x + 14, y: pointerAt.y - 136 - CGFloat(i) * 40, width: 100, height: 14))
-            sprite(ctx, SpriteCache.image(kind, pose, facingRight: true), at: CGPoint(x: x, y: y), unit: unit)
+        func buddy(_ kind: BuddyKind, _ pose: Pose, feet: CGPoint, facingRight: Bool = true, ground: Bool = true) {
+            if ground {
+                ctx.setFillColor(t.ground.cgColor)
+                ctx.fillEllipse(in: CGRect(x: feet.x - 50, y: feet.y - 7, width: 100, height: 14))
+            }
+            sprite(ctx, SpriteCache.image(kind, pose, facingRight: facingRight),
+                   at: CGPoint(x: feet.x - CGFloat(Canvas.width) / 2 * unit, y: feet.y), unit: unit)
         }
-        // A pat for the leader
-        sprite(ctx, SpriteCache.heart, at: CGPoint(x: pointerAt.x - 190 + 44, y: pointerAt.y - 130 + 150), unit: 6, shadow: false)
+        // The pointer holds Book by the top-right corner of its lid.
+        let tip = CGPoint(x: 900, y: 790)
+        buddy(.book, .lifted(0), feet: CGPoint(x: tip.x - 7 * unit, y: tip.y - 15 * unit), ground: false)
+        sprite(ctx, pointer, at: CGPoint(x: tip.x, y: tip.y - 19 * 6), unit: 6)
 
-        // Notchy napping, Clicky wandering off
-        let napAt = CGPoint(x: 96, y: 96)
-        ctx.setFillColor(t.ground.cgColor)
-        ctx.fillEllipse(in: CGRect(x: napAt.x + 14, y: napAt.y - 6, width: 100, height: 14))
-        sprite(ctx, SpriteCache.image(.notchy, .sleep(0), facingRight: true), at: napAt, unit: unit)
-        sprite(ctx, SpriteCache.zee, at: CGPoint(x: napAt.x + 104, y: napAt.y + 120), unit: 5, shadow: false)
-        sprite(ctx, SpriteCache.zee, at: CGPoint(x: napAt.x + 140, y: napAt.y + 165), unit: 3.5, shadow: false)
-        ctx.setFillColor(t.ground.cgColor)
-        ctx.fillEllipse(in: CGRect(x: 660 + 14, y: 120 - 6, width: 100, height: 14))
-        sprite(ctx, SpriteCache.image(.clicky, .walk(0), facingRight: false), at: CGPoint(x: 660, y: 120), unit: unit)
+        let line: [(BuddyKind, Pose)] = [(.bondi, .walk(0)), (.pod, .walk(1)), (.spinny, .walk(1)), (.homey, .walk(0))]
+        for (i, (kind, pose)) in line.enumerated() {
+            let x = 700 - CGFloat(i) * 150, y = 470 - CGFloat(i) * 46
+            buddy(kind, pose, feet: CGPoint(x: x, y: y + (i % 2 == 1 && !kind.rolls ? unit : 0)))
+        }
+
+        // Buds floating down, Pocket zooming home, Watch napping
+        buddy(.buds, .parachute, feet: CGPoint(x: 230, y: 600), ground: false)
+        buddy(.pocket, .jetpack(0), feet: CGPoint(x: 900, y: 250), ground: false)
+        let nap = CGPoint(x: 110, y: 90)
+        buddy(.watch, .sleep(0), feet: nap)
+        sprite(ctx, SpriteCache.zee, at: CGPoint(x: nap.x + 60, y: nap.y + 130), unit: 5, shadow: false)
+        sprite(ctx, SpriteCache.zee, at: CGPoint(x: nap.x + 96, y: nap.y + 175), unit: 3.5, shadow: false)
     }
     save(rep, "hero-\(t.name).png")
 }
@@ -168,11 +171,11 @@ let social = render(1280, 640) { ctx, W, H in
     drawCentered(text("Tiny pixel friends for your Mac.", 46, .semibold, rgb(0xEBE6FF)), cx: W / 2, top: 290, height: H)
     // Everyone in a line at the bottom
     let cast = BuddyKind.all
-    let unit: CGFloat = 7, gap: CGFloat = 16
+    let unit: CGFloat = 6.5, gap: CGFloat = 14
     let total = CGFloat(cast.count) * 16 * unit + CGFloat(cast.count - 1) * gap
     for (i, kind) in cast.enumerated() {
         let x = W / 2 - total / 2 + CGFloat(i) * (16 * unit + gap)
-        sprite(ctx, SpriteCache.image(kind, i % 2 == 0 ? .idle : .walk(1), facingRight: true), at: CGPoint(x: x, y: 70), unit: unit)
+        sprite(ctx, SpriteCache.bodyImage(kind, i % 2 == 0 ? .idle : .walk(1)), at: CGPoint(x: x, y: 70), unit: unit)
     }
 }
 save(social, "social-preview.png")

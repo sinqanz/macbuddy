@@ -8,8 +8,9 @@
 <h3>Tiny friends for your Mac.</h3>
 
 <p>
-  MacBuddy puts little pixel buddies on your desktop.<br>
-  They follow your pointer, line up behind each other, take naps and jump for joy when you click them.
+  MacBuddy puts tiny pixel versions of your favourite Apple gear on your desktop.<br>
+  They follow your pointer, line up behind each other, take naps, panic when you pick them up<br>
+  and fly back home on a parachute or a jetpack.
 </p>
 
 <p>
@@ -40,13 +41,13 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img src="docs/images/hero-light.png" alt="A line of pixel buddies walking up to the mouse pointer, next to the MacBuddy settings window" width="920">
+  <img src="docs/images/hero-light.png" alt="Pixel buddies on a desktop: one dangling from the mouse pointer in a panic, others walking over, one floating down on a parachute and one flying on a jetpack, next to the MacBuddy settings window" width="920">
 </picture>
 
 <br>
 <br>
 
-<img src="docs/images/parade.gif" alt="All seven buddies walking in a line" width="640">
+<img src="docs/images/parade.gif" alt="All eight buddies walking in a line" width="720">
 
 </div>
 
@@ -56,20 +57,20 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/images/buddy-classic.gif" width="96" alt="Classic"><br><b>Classic</b><br><sub>A tiny retro computer with a big heart.</sub></td>
-    <td align="center" width="25%"><img src="docs/images/buddy-floppy.gif" width="96" alt="Floppy"><br><b>Floppy</b><br><sub>Holds 1.44 MB of good vibes.</sub></td>
-    <td align="center" width="25%"><img src="docs/images/buddy-command.gif" width="96" alt="Command"><br><b>Command</b><br><sub>Knows every shortcut by heart.</sub></td>
-    <td align="center" width="25%"><img src="docs/images/buddy-spinny.gif" width="96" alt="Spinny"><br><b>Spinny</b><br><sub>Please wait… it’s rolling your way.</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-bondi.gif" width="96" alt="Bondi"><br><b>Bondi</b><br><sub>Translucent, blue and totally 1998.</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-pod.gif" width="96" alt="Pod"><br><b>Pod</b><br><sub>Knows a thousand songs by heart.</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-buds.gif" width="96" alt="Buds"><br><b>Buds</b><br><sub>Small case, big ears.</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-watch.gif" width="96" alt="Watch"><br><b>Watch</b><br><sub>Counts every step you take.</sub></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/images/buddy-clicky.gif" width="96" alt="Clicky"><br><b>Clicky</b><br><sub>One button is all it ever needed.</sub></td>
-    <td align="center" width="25%"><img src="docs/images/buddy-pomme.gif" width="96" alt="Pomme"><br><b>Pomme</b><br><sub>An apple a day keeps the bugs away.</sub></td>
-    <td align="center" width="25%"><img src="docs/images/buddy-notchy.gif" width="96" alt="Notchy"><br><b>Notchy</b><br><sub>Escaped from the top of your screen.</sub></td>
-    <td align="center" width="25%"><br><b>Your idea?</b><br><sub><a href="https://github.com/sinqanz/macbuddy/issues/new?template=buddy-idea.yml">Suggest the next buddy</a></sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-homey.gif" width="96" alt="Homey"><br><b>Homey</b><br><sub>Small speaker, big heart.</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-book.gif" width="96" alt="Book"><br><b>Book</b><br><sub>Thin, light and full of ideas.</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-pocket.gif" width="96" alt="Pocket"><br><b>Pocket</b><br><sub>Has an island at the top. Sound familiar?</sub></td>
+    <td align="center" width="25%"><img src="docs/images/buddy-spinny.gif" width="96" alt="Spinny"><br><b>Spinny</b><br><sub>Please wait… it’s rolling your way.</sub></td>
   </tr>
 </table>
 
-Every buddy is a 16 × 16 pixel sprite with its own walk, blink and nap. They're original characters made for MacBuddy.
+Every buddy is a 16 × 16 pixel sprite with its own walk, blink, nap, happy face and panic. They're original pixel characters inspired by Apple gear, made for MacBuddy. Got an idea for the next one? [Suggest a buddy](https://github.com/sinqanz/macbuddy/issues/new?template=buddy-idea.yml).
 
 ## Features
 
@@ -91,7 +92,7 @@ Every buddy is a 16 × 16 pixel sprite with its own walk, blink and nap. They're
   <tr>
     <td width="33%" valign="top">
       <h3>Loves a pat</h3>
-      Click a buddy and it jumps for joy with a little heart. Your click still reaches whatever is underneath.
+      Click a buddy and it jumps for joy with a little heart.
     </td>
     <td width="33%" valign="top">
       <h3>Roams freely</h3>
@@ -99,10 +100,20 @@ Every buddy is a 16 × 16 pixel sprite with its own walk, blink and nap. They're
     </td>
     <td width="33%" valign="top">
       <h3>Never in the way</h3>
-      Clicks pass straight through them. No Dock icon, just a small pixel icon in the menu bar. Every display and every Space.
+      Clicks pass straight through everywhere except the buddies themselves. No Dock icon, just a small pixel icon in the menu bar.
     </td>
   </tr>
 </table>
+
+### Pick them up
+
+Grab a buddy with the pointer and drag it around. It panics: wide eyes, open mouth, arms flailing and legs dangling. Let go and it flies straight back to where it was. Going down, it opens a rainbow parachute. Going up or across the screen, it fires up its jetpack.
+
+<p align="center">
+  <img src="docs/images/lift.gif" alt="Bondi gets picked up by the pointer, panics, and floats back down on a rainbow parachute" height="240">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/images/jetpack.gif" alt="Pocket flies back home on its jetpack" height="200">
+</p>
 
 ## Download
 
@@ -140,9 +151,10 @@ MacBuddy isn't signed with a paid Apple developer certificate yet, so macOS show
 
 ## Getting started
 
-1. Open MacBuddy. Classic shows up next to your pointer and the settings window opens.
+1. Open MacBuddy. Bondi shows up next to your pointer and the settings window opens.
 2. Click the buddies you want. The numbers show the order they line up in.
 3. Close the window. MacBuddy keeps running in the menu bar, where you can open the settings again, pat everyone or quit.
+4. Click a buddy for a pat, or drag it somewhere and watch it fly home.
 
 <div align="center">
 <picture>
@@ -153,7 +165,7 @@ MacBuddy isn't signed with a paid Apple developer certificate yet, so macOS show
 
 ## Privacy
 
-MacBuddy runs entirely on your Mac. There are no accounts, no analytics and no network requests, and it doesn't ask for any permissions. It looks at where the pointer is so your buddies know where to walk, and notices mouse clicks only to tell when you click a buddy. Nothing is recorded or stored apart from your settings.
+MacBuddy runs entirely on your Mac. There are no accounts, no analytics and no network requests, and it doesn't ask for any permissions. It looks at where the pointer is so your buddies know where to walk, and only sees clicks that land on a buddy. Nothing is recorded or stored apart from your settings.
 
 ## Building from source
 
@@ -174,7 +186,7 @@ cd macbuddy
 
 ### Adding a buddy
 
-Every buddy lives in `Sources/Sprites.swift`: 14 rows of 16 characters for the body, a colour for each character, and which character is the eye. MacBuddy adds the feet, the blinking and the naps. Run `--check-sprites` to make sure the new one is drawn right.
+Every buddy lives in `Sources/Sprites.swift`: 14 rows of 16 characters for the body, a colour for each character, where its face sits and which row its arms come out of. MacBuddy draws the face, the feet and the arms, and with them every pose from blinking to the parachute. Run `--check-sprites` to make sure the new one is drawn right.
 
 ## Contributing
 
@@ -187,5 +199,5 @@ MacBuddy is released under the [Apache License 2.0](LICENSE).
 <br>
 
 <div align="center">
-  <sub>Mac and macOS are trademarks of Apple Inc. MacBuddy is an independent project and isn't affiliated with or endorsed by Apple. The buddies are original characters made for MacBuddy.</sub>
+  <sub>Apple, Mac, macOS, iMac, iPod, AirPods, Apple Watch, HomePod, MacBook and iPhone are trademarks of Apple Inc. MacBuddy is an independent fan project and isn't affiliated with or endorsed by Apple. The buddies are original pixel characters inspired by Apple gear.</sub>
 </div>
