@@ -6,14 +6,25 @@ enum Pose: Hashable {
     case blink
     case walk(Int)
     case sleep(Int)
+    /// Just got a pat.
+    case happy
+    /// Picked up by the pointer: panicking, arms flailing, legs dangling.
+    case lifted(Int)
+    /// Floating back down.
+    case parachute
+    /// Flying back up.
+    case jetpack(Int)
 }
 
-/// One of the buddies: its name and its 16 × 16 pixel art.
+/// One of the buddies: its name, its 16 × 16 pixel body and its face.
 struct BuddyKind: Identifiable, Hashable {
     let id: String
     let name: String
     let tagline: String
     fileprivate let art: Art
+    fileprivate let face: Face
+    /// The body row the arms come out of.
+    fileprivate let armRow: Int
 
     static func == (a: BuddyKind, b: BuddyKind) -> Bool { a.id == b.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
@@ -24,210 +35,391 @@ struct BuddyKind: Identifiable, Hashable {
 }
 
 fileprivate enum Art {
-    /// 14 rows of 16 characters for the body; the feet are added below.
-    /// `eye` marks the eye pixels, `lid` is the colour the upper eye row turns into when the eyes close.
-    case grid(body: [String], palette: [Character: UInt32], eye: Character, lid: Character, feet: UInt32)
-    /// The rainbow beach ball, drawn from code so it can roll.
+    /// 14 rows of 16 characters for the body; feet, arms and the face are added by code.
+    case grid(body: [String], palette: [Character: UInt32], outline: UInt32)
+    /// The rainbow wait wheel, drawn from code so it can roll.
     case ball
+}
+
+/// Where the face sits on the body and which colours it uses.
+fileprivate struct Face {
+    var leftEye: Int
+    var rightEye: Int
+    var eyeY: Int
+    /// Left of the two middle mouth pixels.
+    var mouthX: Int
+    var mouthY: Int
+    var ink: UInt32 = 0x1C1C1E
+    var shine: UInt32 = 0xFFFFFF
+    var blush: UInt32? = 0xF7A8B8
+    /// White behind the eyes, for faces on busy colours.
+    var whites: UInt32?
 }
 
 // MARK: - The cast
 
 extension BuddyKind {
-    static let all: [BuddyKind] = [classic, floppy, command, spinny, clicky, pomme, notchy]
+    static let all: [BuddyKind] = [bondi, pod, buds, watch, homey, book, pocket, spinny]
 
     static func named(_ id: String) -> BuddyKind? { all.first { $0.id == id } }
 
-    static let classic = BuddyKind(
-        id: "classic", name: "Classic", tagline: "A tiny retro computer with a big heart.",
+    static let bondi = BuddyKind(
+        id: "bondi", name: "Bondi", tagline: "Translucent, blue and totally 1998.",
         art: .grid(body: [
-            "..KKKKKKKKKKKK..",
-            ".KCCCCCCCCCCCCK.",
-            ".KCKKKKKKKKKKCK.",
-            ".KCKBBBBBBBBKCK.",
-            ".KCKBeBBBBeBKCK.",
-            ".KCKBeBBBBeBKCK.",
-            ".KCKpBBBBBBpKCK.",
-            ".KCKBBkBBkBBKCK.",
-            ".KCKBBBkkBBBKCK.",
-            ".KCKKKKKKKKKKCK.",
-            ".KCCCCCCCCCCCCK.",
-            ".KCCCCCCCkkkkCK.",
-            ".KSSSSSSSSSSSSK.",
-            "..KKKKKKKKKKKK..",
-        ], palette: ["K": 0x2B2B30, "C": 0xEDE3CC, "S": 0xCFC2A3, "B": 0xA9D3E6, "e": 0x1E2A33,
-                     "p": 0xF29C9C, "k": 0x4A4A50],
-        eye: "e", lid: "B", feet: 0x2B2B30))
+            "...OOOOOOOOOO...",
+            "..OBBBBBBBBBBO..",
+            ".OBWWWWWWWWWWBO.",
+            ".OBWSSSSSSSSWBO.",
+            ".OBWSSSSSSSSWBO.",
+            ".OBWSSSSSSSSWBO.",
+            ".OBWSSSSSSSSWBO.",
+            ".OBWSSSSSSSSWBO.",
+            ".OBWWWWWWWWWWBO.",
+            ".OBBBBBBBBBBBBO.",
+            ".ObBBBBhhBBBBbO.",
+            "..ObbBBBBBBbbO..",
+            "...ObbbbbbbbO...",
+            "....OOOOOOOO....",
+        ], palette: ["O": 0x0B5A75, "B": 0x1BA6C9, "b": 0x13839F, "h": 0x7FD6EC, "W": 0xF2F6F7, "S": 0xCDEFFA],
+        outline: 0x0B5A75),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 4, mouthX: 7, mouthY: 6), armRow: 8)
 
-    static let floppy = BuddyKind(
-        id: "floppy", name: "Floppy", tagline: "Holds 1.44 MB of good vibes.",
+    static let pod = BuddyKind(
+        id: "pod", name: "Pod", tagline: "Knows a thousand songs by heart.",
         art: .grid(body: [
-            ".KKKKKKKKKKKKKK.",
-            ".KDDMMMMMMMDDDK.",
-            ".KDDMMKKMMMDDDK.",
-            ".KDDMMKKMMMDDDK.",
-            ".KDDMMMMMMMDDDK.",
-            ".KDDDDDDDDDDDDK.",
-            ".KDWWWWWWWWWWDK.",
-            ".KDWWeWWWWeWWDK.",
-            ".KDWWeWWWWeWWDK.",
-            ".KDWpWWkkWWpWDK.",
-            ".KDWWWWWWWWWWDK.",
-            ".KDDDDDDDDDDDdK.",
-            ".KdDDDDDDDDDDdK.",
-            ".KKKKKKKKKKKKKK.",
-        ], palette: ["K": 0x1F2A44, "D": 0x3D74E0, "d": 0x2C59B3, "M": 0xCBD0D8, "W": 0xF5F5F7,
-                     "e": 0x1F2A44, "p": 0xF7A1B5, "k": 0x1F2A44],
-        eye: "e", lid: "W", feet: 0x1F2A44))
+            "..PPPPPPPPPPPP..",
+            ".PWWWWWWWWWWWWP.",
+            ".PWSSSSSSSSSSWP.",
+            ".PWSSSSSSSSSSWP.",
+            ".PWSSSSSSSSSSWP.",
+            ".PWSSSSSSSSSSWP.",
+            ".PWWWWWWWWWWWWP.",
+            ".PWWWWGGGGWWWWP.",
+            ".PWWWGGGGGGWWWP.",
+            ".PWWWGGWWGGWWWP.",
+            ".PWWWGGWWGGWWWP.",
+            ".PWWWGGGGGGWWWP.",
+            ".PWWWWGGGGWWWWP.",
+            "..PPPPPPPPPPPP..",
+        ], palette: ["P": 0x7C7C82, "W": 0xF7F7F9, "S": 0xD3E1EA, "G": 0xC9C9CF],
+        outline: 0x7C7C82),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 2, mouthX: 7, mouthY: 4, blush: nil), armRow: 7)
 
-    static let command = BuddyKind(
-        id: "command", name: "Command", tagline: "Knows every shortcut by heart.",
+    static let buds = BuddyKind(
+        id: "buds", name: "Buds", tagline: "Small case, big ears.",
         art: .grid(body: [
-            "..KKK......KKK..",
-            ".KGGGK....KGGGK.",
-            ".KG.GK....KG.GK.",
-            ".KGGGKKKKKKGGGK.",
-            "..KKKGGGGGGKKK..",
-            "....KGGGGGGK....",
-            "....KGeGGeGK....",
-            "....KGeGGeGK....",
-            "....KGGkkGGK....",
-            "..KKKGGGGGGKKK..",
-            ".KGGGKKKKKKGGGK.",
-            ".KG.GK....KG.GK.",
-            ".KGGGK....KGGGK.",
-            "..KKK......KKK..",
-        ], palette: ["K": 0x3A3A40, "G": 0xE3E5EA, "e": 0x1C1C1E, "k": 0x6E6E73],
-        eye: "e", lid: "G", feet: 0x3A3A40))
+            "................",
+            "................",
+            "................",
+            "...LLLLLLLLLL...",
+            "..LWWWWWWWWWWL..",
+            ".LWWWWWWWWWWWWL.",
+            ".LWWWWWWWWWWWWL.",
+            ".LssssssssssssL.",
+            ".LWWWWWWWWWWWWL.",
+            ".LWWWWWWWWWWWWL.",
+            ".LWWWWWWWWWWWWL.",
+            ".LWWWWWWWWWWWWL.",
+            "..LWWWWWWWWWWL..",
+            "...LLLLLLLLLL...",
+        ], palette: ["L": 0x9A9AA0, "W": 0xFAFAFB, "s": 0xDADADF],
+        outline: 0x9A9AA0),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 8, mouthX: 7, mouthY: 10), armRow: 9)
+
+    static let watch = BuddyKind(
+        id: "watch", name: "Watch", tagline: "Counts every step you take.",
+        art: .grid(body: [
+            ".....rRRRRr.....",
+            ".....rRRRRr.....",
+            "...aaaaaaaaaa...",
+            "..aAAAAAAAAAAa..",
+            "..aADDDDDDDDAa..",
+            "..aADDDDDDDDAac.",
+            "..aADDDDDDDDAac.",
+            "..aADDDDDDDDAa..",
+            "..aADDDDDDDDAa..",
+            "..aAAAAAAAAAAa..",
+            "...aaaaaaaaaa...",
+            ".....rRRRRr.....",
+            ".....rRRRRr.....",
+            ".....rrrrrr.....",
+        ], palette: ["R": 0xFF6F61, "r": 0xD9534F, "a": 0x7C7C82, "A": 0xD1D1D6, "D": 0x111113, "c": 0x8E8E93],
+        outline: 0x7C7C82),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 4, mouthX: 7, mouthY: 6, ink: 0xFFFFFF, shine: 0x111113, blush: 0xFF6F61),
+        armRow: 6)
+
+    static let homey = BuddyKind(
+        id: "homey", name: "Homey", tagline: "Small speaker, big heart.",
+        art: .grid(body: [
+            "................",
+            "................",
+            "................",
+            ".....HHHHHH.....",
+            "...HHVVUUIIHH...",
+            "..HMMMMMMMMMMH..",
+            ".HMmMMmMMmMMmMH.",
+            ".HMMMMMMMMMMMMH.",
+            ".HMMMMMMMMMMMMH.",
+            ".HMMMMMMMMMMMMH.",
+            ".HMmMMmMMmMMmMH.",
+            ".HMMMMMMMMMMMMH.",
+            "..HMMMMMMMMMMH..",
+            "...HHHHHHHHHH...",
+        ], palette: ["H": 0x8E8E93, "M": 0xECECF0, "m": 0xD2D2D8, "V": 0xBF5AF2, "U": 0x64D2FF, "I": 0xFF6482],
+        outline: 0x8E8E93),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 7, mouthX: 7, mouthY: 9), armRow: 8)
+
+    static let book = BuddyKind(
+        id: "book", name: "Book", tagline: "Thin, light and full of ideas.",
+        art: .grid(body: [
+            ".OOOOOOOOOOOOOO.",
+            ".OKKKKKKKKKKKKO.",
+            ".OKVVVKKKKVVVKO.",
+            ".OKVVVVVVVVVVKO.",
+            ".OKVVVVVVVVVVKO.",
+            ".OKVVVVVVVVVVKO.",
+            ".OKVVVVVVVVVVKO.",
+            ".OKVVVVVVVVVVKO.",
+            ".OKVVVVVVVVVVKO.",
+            ".OKKKKKKKKKKKKO.",
+            ".OOOOOOOOOOOOOO.",
+            "OSSSSSSSSSSSSSSO",
+            "OSSSSSSttSSSSSSO",
+            ".OOOOOOOOOOOOOO.",
+        ], palette: ["O": 0x8E8E93, "K": 0x1C1C1E, "V": 0xB4C6FF, "S": 0xE5E5EA, "t": 0xC7C7CC],
+        outline: 0x8E8E93),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 4, mouthX: 7, mouthY: 6), armRow: 6)
+
+    static let pocket = BuddyKind(
+        id: "pocket", name: "Pocket", tagline: "Has an island at the top. Sound familiar?",
+        art: .grid(body: [
+            "...OOOOOOOOOO...",
+            "..OKKKKKKKKKKO..",
+            "..OKVVKKKKVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKVVVVVVVVKO..",
+            "..OKKKKKKKKKKO..",
+            "...OOOOOOOOOO...",
+        ], palette: ["O": 0x8E8E93, "K": 0x1C1C1E, "V": 0x8EC5FF],
+        outline: 0x8E8E93),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 5, mouthX: 7, mouthY: 8), armRow: 7)
 
     static let spinny = BuddyKind(
         id: "spinny", name: "Spinny", tagline: "Please wait… it’s rolling your way.",
-        art: .ball)
-
-    static let clicky = BuddyKind(
-        id: "clicky", name: "Clicky", tagline: "One button is all it ever needed.",
-        art: .grid(body: [
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "......KKKKKK....",
-            "....KKWWWWWWKK..",
-            "...KWWWWWWWWWWK.",
-            "..KWWWWWWWWeWWWK",
-            "..KWWWWWWWWeWWWK",
-            "KKKWWWWWWWWWWpWK",
-            "K.KSSSSSSSSSSSSK",
-            "K..KSSSSSSSSSSK.",
-            "KK..KKKKKKKKKK..",
-        ], palette: ["K": 0x3A3A40, "W": 0xF7F7F9, "S": 0xD4D4DB, "e": 0x1C1C1E, "p": 0xF7A1B5],
-        eye: "e", lid: "W", feet: 0x3A3A40))
-
-    static let pomme = BuddyKind(
-        id: "pomme", name: "Pomme", tagline: "An apple a day keeps the bugs away.",
-        art: .grid(body: [
-            ".........TLLL...",
-            "........TLLL....",
-            "...KKKKKTKKKK...",
-            "..KRRhRRRRRRRK..",
-            ".KRRhhRRRRRRRRK.",
-            ".KRhRRRRRRRRRRK.",
-            ".KRRRReRRRReRRK.",
-            ".KRRRReRRRReRRK.",
-            ".KRRRpRRkkRRpRK.",
-            ".KRRRRRRRRRRRrK.",
-            ".KrRRRRRRRRRRrK.",
-            "..KrRRRRRRRRrK..",
-            "...KrrrrrrrrK...",
-            "....KKKKKKKK....",
-        ], palette: ["K": 0x5A1A1E, "R": 0xE5484D, "r": 0xB8323A, "h": 0xFF9A9E, "L": 0x4CB050,
-                     "T": 0x6B4A2E, "e": 0x2A0E10, "p": 0xFFB3B8, "k": 0x2A0E10],
-        eye: "e", lid: "R", feet: 0x5A1A1E))
-
-    static let notchy = BuddyKind(
-        id: "notchy", name: "Notchy", tagline: "Escaped from the top of your screen.",
-        art: .grid(body: [
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "gggggggggggggggg",
-            "gNNNNNNNNNNNNNNg",
-            ".gNNNNNNNNNNNNg.",
-            "..gNNNNNNNNNNg..",
-            "..gNNwwNNwwNNg..",
-            "..gNNwwNNwwNNg..",
-            "..gNNNNNNNNNNg..",
-            "...gNNNNNNNNg...",
-            "....gggggggg....",
-        ], palette: ["g": 0x48484E, "N": 0x0B0B0D, "w": 0xF5F5F7],
-        eye: "w", lid: "N", feet: 0x48484E))
+        art: .ball,
+        face: Face(leftEye: 6, rightEye: 10, eyeY: 5, mouthX: 7, mouthY: 9, blush: nil, whites: 0xFFFFFF),
+        armRow: 7)
 }
 
 // MARK: - Drawing
 
-/// 16 × 16 pixels, row by row from the top, as 0xAARRGGBB (0 = transparent).
+/// Pixels row by row from the top, as 0xAARRGGBB (0 = transparent).
 typealias Pixels = [UInt32]
 
-private let feet: [String: [String]] = [
+/// Every frame is drawn on this canvas: room for arms at the sides, a parachute above and a flame below.
+enum Canvas {
+    static let width = 24, height = 36
+    /// Where the 16 × 16 body (feet included) sits on the canvas.
+    static let bodyX = 4, bodyY = 20
+}
+
+private let feetRows: [String: [String]] = [
     "idle": ["....FF....FF....", "....FFF...FFF..."],
     "walk0": ["...FF......FF...", "...FFF.....FFF.."],
     "walk1": [".....FF..FF.....", ".....FFF.FFF...."],
+    "dangle": [".....F....F.....", ".....F....F....."],
 ]
 
+private enum Expression { case normal, closed, sleepy, happy, panic }
+
 extension BuddyKind {
+    /// The full 24 × 36 canvas for a pose.
     func pixels(_ pose: Pose) -> Pixels {
-        switch art {
-        case let .grid(body, palette, eye, lid, feetColor):
-            var rows = body
-            let closed: Bool
-            var shift = 0
-            switch pose {
-            case .idle, .walk: closed = false
-            case .blink: closed = true
-            case let .sleep(i): closed = true; shift = i % 2   // breathing: sink by one pixel
+        var canvas = Pixels(repeating: 0, count: Canvas.width * Canvas.height)
+        func put(_ x: Int, _ y: Int, _ rgb: UInt32) {
+            guard x >= 0, y >= 0, x < Canvas.width, y < Canvas.height else { return }
+            canvas[y * Canvas.width + x] = 0xFF00_0000 | rgb
+        }
+
+        var body = bodyPixels(pose)
+        let expression: Expression
+        var shift = 0
+        switch pose {
+        case .idle, .walk, .parachute: expression = .normal
+        case .blink: expression = .closed
+        case let .sleep(i): expression = .sleepy; shift = i % 2
+        case .happy, .jetpack: expression = .happy
+        case .lifted: expression = .panic
+        }
+        drawFace(expression, into: &body)
+
+        // The body, sinking a pixel with every breath while it sleeps
+        for y in 0..<14 {
+            for x in 0..<16 where body[y * 16 + x] != 0 {
+                put(Canvas.bodyX + x, Canvas.bodyY + y + shift, body[y * 16 + x] & 0xFFFFFF)
             }
-            if closed { rows = Self.closeEyes(rows, eye: eye, lid: lid) }
-            if shift > 0 { rows = [String(repeating: ".", count: 16)] + rows.dropLast() }
+        }
 
-            let feetRows: [String]
-            if case let .walk(i) = pose { feetRows = feet["walk\(i % 2)"]! } else { feetRows = feet["idle"]! }
+        // Feet
+        let outline = outlineColor
+        var feet: [String] = []
+        if !rolls {
+            switch pose {
+            case let .walk(i): feet = feetRows["walk\(i % 2)"]!
+            case .lifted, .parachute, .jetpack: feet = feetRows["dangle"]!
+            default: feet = feetRows["idle"]!
+            }
+        }
+        for (dy, row) in feet.enumerated() {
+            for (x, ch) in row.enumerated() where ch == "F" { put(Canvas.bodyX + x, Canvas.bodyY + 14 + dy, outline) }
+        }
 
-            var out = Pixels(repeating: 0, count: 256)
-            for (y, row) in (rows + feetRows).enumerated() where y < 16 {
+        // Arms, out of the edges of the body
+        let (left, right) = edges(of: body, row: armRow)
+        let ay = Canvas.bodyY + armRow, lx = Canvas.bodyX + left, rx = Canvas.bodyX + right
+        switch pose {
+        case let .lifted(i):
+            // Flailing: down and out, then a bit higher
+            let path = i % 2 == 0 ? [(1, 0), (2, 1), (3, 2), (3, 3)] : [(1, 0), (2, 0), (3, 1), (4, 1)]
+            for (dx, dy) in path { put(lx - dx, ay + dy, outline); put(rx + dx, ay + dy, outline) }
+        case .parachute:
+            // Holding on to the strings
+            for dy in 0...3 { put(lx - 1, ay - dy, outline); put(rx + 1, ay - dy, outline) }
+            drawParachute(hands: (lx - 1, rx + 1), handY: ay - 3, put: put)
+        case let .jetpack(i):
+            for (dx, dy) in [(1, 0), (2, -1)] { put(lx - dx, ay + dy, outline); put(rx + dx, ay + dy, outline) }
+            drawJetpack(flicker: i % 2, besideX: lx, y: ay - 2, put: put)
+        default:
+            break
+        }
+        return canvas
+    }
+
+    private var outlineColor: UInt32 {
+        if case let .grid(_, _, outline) = art { return outline }
+        return 0x2B2B30
+    }
+
+    /// The 16 × 14 body without a face.
+    private func bodyPixels(_ pose: Pose) -> Pixels {
+        switch art {
+        case let .grid(rows, palette, _):
+            var px = Pixels(repeating: 0, count: 16 * 14)
+            for (y, row) in rows.enumerated() where y < 14 {
                 for (x, ch) in row.enumerated() where x < 16 {
-                    let rgb: UInt32? = ch == "F" ? feetColor : palette[ch]
-                    if let rgb { out[y * 16 + x] = 0xFF00_0000 | rgb }
+                    if let rgb = palette[ch] { px[y * 16 + x] = 0xFF00_0000 | rgb }
                 }
             }
-            return out
-
+            return px
         case .ball:
             return Self.ball(pose)
         }
     }
 
-    /// Turns the upper row of each eye into the eyelid colour, leaving a closed-eye line.
-    private static func closeEyes(_ rows: [String], eye: Character, lid: Character) -> [String] {
-        var grid = rows.map { Array($0) }
-        for y in 0..<(grid.count - 1) {
-            for x in 0..<grid[y].count where grid[y][x] == eye && grid[y + 1][x] == eye {
-                grid[y][x] = lid
-            }
-        }
-        return grid.map { String($0) }
+    private func edges(of body: Pixels, row: Int) -> (Int, Int) {
+        let r = min(max(row, 0), 13)
+        let xs = (0..<16).filter { body[r * 16 + $0] != 0 }
+        return (xs.first ?? 2, xs.last ?? 13)
     }
 
-    /// The rainbow beach ball, with a face that stays upright while the colours roll.
+    private func drawFace(_ expression: Expression, into body: inout Pixels) {
+        let f = face
+        func set(_ x: Int, _ y: Int, _ rgb: UInt32) {
+            guard x >= 0, x < 16, y >= 0, y < 14 else { return }
+            body[y * 16 + x] = 0xFF00_0000 | rgb
+        }
+        let l = f.leftEye, r = f.rightEye, ey = f.eyeY, mx = f.mouthX, my = f.mouthY
+
+        switch expression {
+        case .normal:
+            for x in [l, r] {
+                if let white = f.whites { set(x - 1, ey, white); set(x - 1, ey + 1, white) }
+                set(x, ey, f.ink); set(x, ey + 1, f.ink)
+            }
+        case .closed, .sleepy:
+            for x in [l, r] {
+                if f.whites != nil { set(x - 1, ey + 1, f.ink) }
+                set(x, ey + 1, f.ink)
+            }
+        case .happy:
+            for x in [l, r] { set(x - 1, ey + 1, f.ink); set(x, ey, f.ink); set(x + 1, ey + 1, f.ink) }
+        case .panic:
+            for (x, inner) in [(l - 1, l), (r, r)] {
+                for dx in 0...1 { for dy in 0...1 { set(x + dx, ey + dy, f.ink) } }
+                set(inner, ey, f.shine)
+            }
+            // A bead of sweat
+            set(r + 3, ey - 1, 0x7FD4FF); set(r + 3, ey, 0x7FD4FF)
+        }
+
+        switch expression {
+        case .normal, .closed:
+            set(mx - 1, my, f.ink); set(mx + 2, my, f.ink); set(mx, my + 1, f.ink); set(mx + 1, my + 1, f.ink)
+        case .sleepy:
+            set(mx, my + 1, f.ink); set(mx + 1, my + 1, f.ink)
+        case .happy:
+            for x in (mx - 1)...(mx + 2) { set(x, my, f.ink) }
+            set(mx, my + 1, f.ink); set(mx + 1, my + 1, f.ink)
+        case .panic:
+            for dx in 0...1 { for dy in 0...1 { set(mx + dx, my + dy, f.ink) } }
+        }
+
+        if let blush = f.blush, expression != .panic {
+            set(l - 1, my, blush); set(r + 1, my, blush)
+        }
+    }
+
+    /// A rainbow canopy with strings down to the hands.
+    private func drawParachute(hands: (Int, Int), handY: Int, put: (Int, Int, UInt32) -> Void) {
+        let colors: [UInt32] = [0xFF5F57, 0xFF9F0A, 0xFFD60A, 0x30D158, 0x0A84FF, 0xBF5AF2]
+        let rows = [
+            "......XXXXXXXXXXXX......",
+            "...XXXXXXXXXXXXXXXXXX...",
+            ".XXXXXXXXXXXXXXXXXXXXXX.",
+            "XXXXXXXXXXXXXXXXXXXXXXXX",
+            "X..X...X...XX...X...X..X",
+        ]
+        let top = 1
+        for (y, row) in rows.enumerated() {
+            for (x, ch) in row.enumerated() where ch == "X" {
+                let band = min(x * colors.count / Canvas.width, colors.count - 1)
+                put(x, top + y, colors[band])
+            }
+        }
+        // Strings from the canopy's edges to the hands
+        let canopyY = top + rows.count
+        for (fromX, toX) in [(0, hands.0), (Canvas.width - 1, hands.1)] {
+            let steps = max(handY - canopyY, 1)
+            for s in 0...steps { put(fromX + (toX - fromX) * s / steps, canopyY + s, 0x8E8E93) }
+        }
+    }
+
+    /// A little silver jetpack on the back with a flickering flame underneath.
+    private func drawJetpack(flicker: Int, besideX: Int, y: Int, put: (Int, Int, UInt32) -> Void) {
+        let x = besideX - 3
+        for dy in 0..<5 { put(x, y + dy, 0x8E8E93); put(x + 1, y + dy, 0xD1D1D6); put(x + 2, y + dy, 0x8E8E93) }
+        put(x + 1, y - 1, 0x8E8E93)
+        let flame: [(Int, Int, UInt32)] = flicker == 0
+            ? [(0, 5, 0xFFD60A), (1, 5, 0xFFF3B0), (2, 5, 0xFFD60A), (0, 6, 0xFF9F0A), (1, 6, 0xFF9F0A), (2, 6, 0xFF9F0A), (1, 7, 0xFF5F57)]
+            : [(0, 5, 0xFFD60A), (1, 5, 0xFFF3B0), (2, 5, 0xFFD60A), (1, 6, 0xFFD60A), (0, 7, 0xFF5F57), (1, 7, 0xFF9F0A), (1, 8, 0xFF5F57)]
+        for (dx, dy, c) in flame { put(x + dx, y + dy, c) }
+    }
+
+    /// The rainbow wait wheel. Its face stays upright while the colours roll.
     private static func ball(_ pose: Pose) -> Pixels {
         let colors: [UInt32] = [0xFF5F57, 0xFF9F0A, 0xFFD60A, 0x30D158, 0x0A84FF, 0xBF5AF2]
         var rotation = 0.0
         if case let .walk(i) = pose { rotation = Double(i % 3) * (.pi / 9) }
-        var out = Pixels(repeating: 0, count: 256)
-        let cx = 8.0, cy = 8.5, radius = 7.4
-        for y in 0..<16 {
+        var out = Pixels(repeating: 0, count: 16 * 14)
+        let cx = 8.0, cy = 7.0, radius = 7.0
+        for y in 0..<14 {
             for x in 0..<16 {
                 let dx = Double(x) + 0.5 - cx, dy = Double(y) + 0.5 - cy
                 let d = (dx * dx + dy * dy).squareRoot()
@@ -242,21 +434,6 @@ extension BuddyKind {
                 }
             }
         }
-        func set(_ x: Int, _ y: Int, _ c: UInt32) { out[y * 16 + x] = 0xFF00_0000 | c }
-        let closed: Bool
-        switch pose {
-        case .blink, .sleep: closed = true
-        default: closed = false
-        }
-        for ex in [5, 9] {
-            if closed {
-                set(ex, 7, 0x1C1C1E); set(ex + 1, 7, 0x1C1C1E)
-            } else {
-                set(ex, 6, 0xFFFFFF); set(ex, 7, 0xFFFFFF)
-                set(ex + 1, 6, 0x1C1C1E); set(ex + 1, 7, 0x1C1C1E)
-            }
-        }
-        set(7, 10, 0x1C1C1E); set(8, 10, 0x1C1C1E)
         return out
     }
 }
@@ -265,17 +442,26 @@ extension BuddyKind {
 
 enum SpriteCache {
     private static var images: [String: CGImage] = [:]
+    private static var previews: [String: NSImage] = [:]
 
+    /// The whole 24 × 36 canvas.
     static func image(_ kind: BuddyKind, _ pose: Pose, facingRight: Bool) -> CGImage {
         let key = "\(kind.id)|\(pose)|\(facingRight)"
         if let cached = images[key] { return cached }
         var px = kind.pixels(pose)
+        let w = Canvas.width
         if !facingRight {
-            for y in 0..<16 { px[(y * 16)..<(y * 16 + 16)].reverse() }
+            for y in 0..<Canvas.height { px[(y * w)..<(y * w + w)].reverse() }
         }
-        let image = makeImage(px, width: 16, height: 16)
+        let image = makeImage(px, width: w, height: Canvas.height)
         images[key] = image
         return image
+    }
+
+    /// Just the 16 × 16 body with its feet, for previews and the README.
+    static func bodyImage(_ kind: BuddyKind, _ pose: Pose, facingRight: Bool = true) -> CGImage {
+        image(kind, pose, facingRight: facingRight)
+            .cropping(to: CGRect(x: Canvas.bodyX, y: Canvas.bodyY, width: 16, height: 16))!
     }
 
     static func makeImage(_ px: Pixels, width: Int, height: Int) -> CGImage {
@@ -321,13 +507,11 @@ enum SpriteCache {
         "XXXXX",
     ], color: 0xFFFFFF)
 
-    /// The sprite blown up with hard pixel edges, for previews and screenshots.
-    private static var previews: [String: NSImage] = [:]
-
+    /// The body blown up with hard pixel edges, for previews and screenshots.
     static func nsImage(_ kind: BuddyKind, _ pose: Pose, scale: Int, facingRight: Bool = true) -> NSImage {
         let key = "\(kind.id)|\(pose)|\(facingRight)|\(scale)"
         if let cached = previews[key] { return cached }
-        let source = image(kind, pose, facingRight: facingRight)
+        let source = bodyImage(kind, pose, facingRight: facingRight)
         let size = 16 * scale
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8,
                                    samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -352,7 +536,7 @@ extension BuddyKind {
     static func spriteProblems() -> [String] {
         var problems: [String] = []
         for kind in all {
-            guard case let .grid(body, palette, eye, lid, _) = kind.art else { continue }
+            guard case let .grid(body, palette, _) = kind.art else { continue }
             if body.count != 14 { problems.append("\(kind.id): \(body.count) body rows instead of 14") }
             for (i, row) in body.enumerated() where row.count != 16 {
                 problems.append("\(kind.id): row \(i) is \(row.count) pixels wide")
@@ -361,7 +545,13 @@ extension BuddyKind {
             for (i, row) in body.enumerated() {
                 for ch in row where !known.contains(ch) { problems.append("\(kind.id): row \(i) uses unknown colour \(ch)") }
             }
-            if palette[eye] == nil || palette[lid] == nil { problems.append("\(kind.id): eye or lid colour missing") }
+            // The face has to land on the body.
+            let f = kind.face
+            let corners = [(f.leftEye - 1, f.eyeY), (f.rightEye + 1, f.eyeY + 1), (f.mouthX - 1, f.mouthY), (f.mouthX + 2, f.mouthY + 1)]
+            for (x, y) in corners {
+                let row = Array(body[min(max(y, 0), 13)])
+                if x < 0 || x > 15 || row[x] == "." { problems.append("\(kind.id): face pixel (\(x), \(y)) is off the body") }
+            }
         }
         return problems
     }
