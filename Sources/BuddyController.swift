@@ -10,7 +10,6 @@ final class BuddyController {
     private var lastTick = CACurrentMediaTime()
     private var lastPointer = NSEvent.mouseLocation
     private var pointerStill = 0.0
-    private var monitors: [Any] = []
     private var cancellables = Set<AnyCancellable>()
 
     init(settings: BuddySettings) {
@@ -21,15 +20,6 @@ final class BuddyController {
             .receive(on: RunLoop.main)
             .sink { [weak self] in self?.sync() }
             .store(in: &cancellables)
-
-        // Clicking a buddy gives it a pat. The click still reaches whatever is underneath.
-        if let m = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] _ in
-            self?.pat(at: NSEvent.mouseLocation)
-        }) { monitors.append(m) }
-        if let m = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] event in
-            self?.pat(at: NSEvent.mouseLocation)
-            return event
-        }) { monitors.append(m) }
 
         let t = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(t, forMode: .common)
@@ -58,7 +48,7 @@ final class BuddyController {
                 result.append(kept.remove(at: i))
             } else {
                 let p = NSEvent.mouseLocation
-                let spawn = CGPoint(x: p.x - CGFloat(i + 1) * 16 * scale, y: p.y - 16 * scale * 1.2)
+                let spawn = CGPoint(x: p.x - CGFloat(i + 1) * 17 * scale, y: p.y - 16 * scale * 1.2)
                 result.append(Buddy(kind: kind, at: spawn, scale: scale))
             }
         }
@@ -66,13 +56,6 @@ final class BuddyController {
         for buddy in buddies {
             buddy.setScale(scale)
             settings.isVisible ? buddy.show() : buddy.hide()
-        }
-    }
-
-    private func pat(at point: CGPoint) {
-        guard settings.isVisible else { return }
-        for buddy in buddies where buddy.frameOnScreen.insetBy(dx: -2, dy: -2).contains(point) {
-            buddy.pat()
         }
     }
 
@@ -96,7 +79,24 @@ final class BuddyController {
         let speed = CGFloat(180 * settings.speed)
 
         for (i, buddy) in buddies.enumerated() {
-            let size = buddy.spriteSize
+            let size = buddy.bodySize
+            buddy.updateMouse(pointer: pointer)
+
+            // Carried around, or on its way back home
+            switch buddy.state {
+            case .lifted:
+                buddy.hang(from: pointer)
+                buddy.carried(dt: dt)
+                buddy.render(speed: settings.speed)
+                continue
+            case .parachuting, .jetpacking:
+                buddy.fly(dt: dt)
+                buddy.render(speed: settings.speed)
+                continue
+            default:
+                break
+            }
+
             switch settings.mode {
             case .follow:
                 if i == 0 || !settings.lineUp {
@@ -113,7 +113,7 @@ final class BuddyController {
                 } else {
                     // Line up behind the one in front.
                     let leader = buddies[i - 1]
-                    buddy.follow(leader.position, from: buddy.position, stop: (size + leader.spriteSize) / 2 * 0.95,
+                    buddy.follow(leader.position, from: buddy.position, stop: (size + leader.bodySize) / 2 * 0.95,
                                  speed: speed * 1.05, dt: dt, napsAllowed: settings.naps, pointerStill: pointerStill)
                 }
             case .roam:
