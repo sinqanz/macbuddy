@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1 – 2026-12-13
+
+### New
+
+- **Classic**, the ninth buddy: a beige compact computer with its face on the screen. Saying hello since 1984.
+- **Keyboard shortcut.** Control-Option-B shows and hides the buddies from any app, handy before a presentation. You can switch it off in the settings.
+- **Version and links in the settings.** The bottom of the settings shows the version and links to the release notes, the bug report form and GitHub.
+
+### Improved
+
+- Bug reports on GitHub now have their own form.
+
 ## 1.0 – 2026-12-12
 
 The first release.

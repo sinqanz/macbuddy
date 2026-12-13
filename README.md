@@ -103,7 +103,7 @@ Every buddy is a 16 × 16 pixel sprite with its own walk, blink, nap, happy face
     </td>
     <td width="33%" valign="top">
       <h3>Never in the way</h3>
-      Clicks pass straight through everywhere except the buddies themselves. No Dock icon, just a small pixel icon in the menu bar.
+      Clicks pass straight through everywhere except the buddies themselves. Control-Option-B hides them in a flash. No Dock icon, just a small pixel icon in the menu bar.
     </td>
   </tr>
 </table>
