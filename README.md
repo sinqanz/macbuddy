@@ -47,7 +47,7 @@
 <br>
 <br>
 
-<img src="docs/images/parade.gif" alt="All eight buddies walking in a line" width="720">
+<img src="docs/images/parade.gif" alt="All nine buddies walking in a line" width="720">
 
 </div>
 
@@ -67,6 +67,9 @@
     <td align="center" width="25%"><img src="docs/images/buddy-book.gif" width="96" alt="Book"><br><b>Book</b><br><sub>Thin, light and full of ideas.</sub></td>
     <td align="center" width="25%"><img src="docs/images/buddy-pocket.gif" width="96" alt="Pocket"><br><b>Pocket</b><br><sub>Has an island at the top. Sound familiar?</sub></td>
     <td align="center" width="25%"><img src="docs/images/buddy-spinny.gif" width="96" alt="Spinny"><br><b>Spinny</b><br><sub>Please wait… it’s rolling your way.</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/images/buddy-classic.gif" width="96" alt="Classic"><br><b>Classic</b><br><sub>Saying hello since 1984.</sub></td>
   </tr>
 </table>
 
