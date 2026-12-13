@@ -49,6 +49,11 @@ struct SettingsView: View {
 
             Section {
                 Toggle("Show Buddies", isOn: $settings.isVisible)
+                Toggle("Show and Hide With ⌃⌥B", isOn: $settings.shortcut)
+                if settings.shortcut && settings.shortcutTaken {
+                    Text("Another app already uses Control-Option-B, so it can't be used here.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Toggle("Open at Login", isOn: Binding(get: { loginEnabled }, set: { setLaunchAtLogin($0) }))
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)

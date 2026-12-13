@@ -1,4 +1,6 @@
 import AppKit
+import Carbon.HIToolbox
+import Combine
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -7,11 +9,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
     private var showItem: NSMenuItem?
+    private var hotKey: HotKey?
+    private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
         controller = BuddyController(settings: settings)
         installStatusItem()
+        settings.$shortcut.sink { [weak self] on in self?.setShortcut(on) }.store(in: &cancellables)
         if settings.isFirstLaunch { openSettings() }
     }
 
@@ -48,6 +53,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         showItem?.state = settings.isVisible ? .on : .off
+        // Show the shortcut next to the item while it's on.
+        showItem?.keyEquivalent = settings.shortcut && !settings.shortcutTaken ? "b" : ""
+        showItem?.keyEquivalentModifierMask = [.control, .option]
+    }
+
+    private func setShortcut(_ on: Bool) {
+        guard on != (hotKey != nil) else { return }
+        hotKey = nil
+        guard on else { settings.shortcutTaken = false; return }
+        let key = HotKey(keyCode: kVK_ANSI_B, modifiers: controlKey | optionKey, id: 1) { [weak self] in
+            self?.settings.isVisible.toggle()
+        }
+        settings.shortcutTaken = !key.isRegistered
+        hotKey = key.isRegistered ? key : nil
     }
 
     @objc private func toggleVisible() { settings.isVisible.toggle() }
