@@ -1,0 +1,51 @@
+name: Report a bug
+description: A buddy misbehaves, or something in MacBuddy doesn't work the way it should.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting it. The more of this you fill in, the quicker it can be fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      placeholder: |
+        1. Pick up Bondi
+        2. Let go above the Dock
+        3. …
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which mode were the buddies in?
+      options:
+        - Follow the Pointer
+        - Roam Freely
+        - Not sure
+  - type: input
+    id: version
+    attributes:
+      label: MacBuddy version
+      description: In Finder, select MacBuddy in Applications and choose File › Get Info.
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 13.7
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot or screen recording
+      description: Drag a file in here. Buddies move fast, so a short recording helps the most.
