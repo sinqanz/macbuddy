@@ -58,11 +58,30 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Section {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("MacBuddy \(Self.version)").font(.system(size: 13, weight: .semibold))
+                        Text("Free and open source").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Link("What's New", destination: URL(string: "https://github.com/sinqanz/macbuddy/blob/main/CHANGELOG.md")!)
+                    Link("Report a Bug", destination: URL(string: "https://github.com/sinqanz/macbuddy/issues/new?template=bug-report.yml")!)
+                    Link("GitHub", destination: URL(string: "https://github.com/sinqanz/macbuddy")!)
+                }
+                .font(.system(size: 13))
+            }
         }
         .formStyle(.grouped)
         .frame(width: 660)
         .frame(maxHeight: Self.maxHeight)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The version from the app's Info.plist, like "1.0".
+    private static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     /// Never taller than the screen; below that the form scrolls.
