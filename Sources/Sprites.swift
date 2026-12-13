@@ -59,7 +59,7 @@ fileprivate struct Face {
 // MARK: - The cast
 
 extension BuddyKind {
-    static let all: [BuddyKind] = [bondi, pod, buds, watch, homey, book, pocket, spinny]
+    static let all: [BuddyKind] = [bondi, pod, buds, watch, homey, book, pocket, classic, spinny]
 
     static func named(_ id: String) -> BuddyKind? { all.first { $0.id == id } }
 
@@ -189,6 +189,27 @@ extension BuddyKind {
         ], palette: ["O": 0x8E8E93, "K": 0x1C1C1E, "V": 0xB4C6FF, "S": 0xE5E5EA, "t": 0xC7C7CC],
         outline: 0x8E8E93),
         face: Face(leftEye: 5, rightEye: 10, eyeY: 4, mouthX: 7, mouthY: 6), armRow: 6)
+
+    static let classic = BuddyKind(
+        id: "classic", name: "Classic", tagline: "Saying hello since 1984.",
+        art: .grid(body: [
+            "..OOOOOOOOOOOO..",
+            ".OEEEEEEEEEEEEO.",
+            ".OEKKKKKKKKKKEO.",
+            ".OEKSSSSSSSSKEO.",
+            ".OEKSSSSSSSSKEO.",
+            ".OEKSSSSSSSSKEO.",
+            ".OEKSSSSSSSSKEO.",
+            ".OEKSSSSSSSSKEO.",
+            ".OEKKKKKKKKKKEO.",
+            ".OEEEEEEEEEEEEO.",
+            ".OEEEEEEEFFFFEO.",
+            ".OEEEEEEEEEEEEO.",
+            ".OddddddddddddO.",
+            "..OOOOOOOOOOOO..",
+        ], palette: ["O": 0x7A715C, "E": 0xECE4CF, "d": 0xCFC4A6, "K": 0x55534D, "S": 0xEEF1EE, "F": 0x4A463D],
+        outline: 0x7A715C),
+        face: Face(leftEye: 5, rightEye: 10, eyeY: 4, mouthX: 7, mouthY: 6), armRow: 9)
 
     static let pocket = BuddyKind(
         id: "pocket", name: "Pocket", tagline: "Has an island at the top. Sound familiar?",
